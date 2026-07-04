@@ -127,7 +127,12 @@ class MainService : Service() {
                         translate("Share screen")
                     }
                     if (authorized) {
-                        if (!isFileTransfer && !isStart) {
+                        if (!isFileTransfer) {
+                            if (isStart) {
+                                // Force restart capture pipeline to handle stale
+                                // VirtualDisplay/ImageReader after screen lock.
+                                stopCapture()
+                            }
                             startCapture()
                         }
                         onClientAuthorizedNotification(id, type, username, peerId)

@@ -843,6 +843,17 @@ fn run(vs: VideoService) -> ResultType<()> {
                         frame_controller.set_send(now, send_conn_ids);
                         send_counter += 1;
                     }
+                } else {
+                    // Even without a new frame, check for new subscribers so a
+                    // reconnecting client is not stuck forever when the capture
+                    // pipeline is stalled (e.g. Android after screen lock).
+                    sp.snapshot(|sps| {
+                        if sps.has_subscribes() {
+                            log::info!("switch due to new subscriber (wouldblock)");
+                            bail!("SWITCH");
+                        }
+                        Ok(())
+                    })?;
                 }
             }
             Err(err) => {
